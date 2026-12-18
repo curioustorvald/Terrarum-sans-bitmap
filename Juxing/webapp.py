@@ -1,7 +1,7 @@
 """
 Juxing web app: the drawing status at a glance, and a pixel editor for the drawing sheets.
 
-    python3 juxing.py serve [--port 8765] [--host 127.0.0.1]
+    python3 juxing.py serve [--port 8777] [--host 127.0.0.1]
 
 Serves web/ and a JSON API over the same Context as the command line (Python standard
 library only). The editor saves straight into glyphlettes/sheet_NN.tga and regenerates the
@@ -629,7 +629,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send(200, f.read(), STATIC_TYPES.get(os.path.splitext(full)[1], 'application/octet-stream'))
 
 
-def serve(juxing, host='127.0.0.1', port=8765):
+def serve(juxing, host='127.0.0.1', port=8777):
     print("Loading the model and the plan...")
     Handler.state = State(juxing)
     httpd = ThreadingHTTPServer((host, port), Handler)

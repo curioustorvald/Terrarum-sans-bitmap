@@ -77,6 +77,9 @@ a sprite sheet in the same format as the one it replaces. Both font engines load
     the sides of wide boxes.
 - **Bottom serifs:** the outer verticals of 口 囗 日 曰 目 田 白 山 中 由 甲 申 凵 匚 run past the
   bottom stroke. This is how these characters are made, not a serif of the typeface.
+  - Only the outer walls run past the floor. A stem runs out of the box only where the
+    character's does: above in 由, below in 甲, both ways in 申, to the bottom in 中; 由's stops at
+    its floor, as 田's does.
   - Never longer than 1px.
   - Dropped when the shape is squashed to 60% of its natural height or less (`SERIF_SQUASH`), so
     口 atop 古 or 日 atop 早 have none, and on shapes under 5 rows (`SERIF_MIN_H`), so a 4-row 口

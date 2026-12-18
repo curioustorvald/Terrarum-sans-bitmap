@@ -295,7 +295,9 @@ def _field_with_stem(up: bool, down: bool):   # 由 甲 申
             return False
         _box(a, y0, y1 + s, s)
         _h(a, y0 + (y1 - y0) // 2)
-        _v(a, w // 2)
+        # the stem runs out of the box only where the character's does: above in 由 申, below
+        # in 甲 申. 由's stops at its floor, which only the walls run past
+        _v(a, w // 2, 0 if up else y0, h - 1 if down else y1)
         return True
     return draw
 
