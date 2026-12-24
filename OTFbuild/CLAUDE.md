@@ -5,9 +5,11 @@ Python toolchain that builds an OpenType (CFF) and Web Open Font (WOFF2) font fr
 ## Building
 
 ```bash
-# builds both OTF and WOFF2
-make all
+# builds the OTF, the no-colour OTF and the WOFF2; -j2 builds the two OTFs in parallel
+make -j2 all
 ```
+
+`TerrarumSansBitmap-NoColour.otf` is built with `--no-colour`, which removes the coloured glyphs and the COLR/CPAL tables. It exists for renderers such as Godot: when a font has colour, Godot uses the fixed-size bitmap strike instead of the outlines, and the text comes out at the wrong size.
 
 ## Debugging with HarfBuzz
 

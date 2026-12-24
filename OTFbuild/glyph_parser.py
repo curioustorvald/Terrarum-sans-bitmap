@@ -6,6 +6,7 @@ Enhancement over v1: extracts all 6 diacritics anchors for GPOS mark feature.
 """
 
 import os
+import sys
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional, Tuple
 
@@ -67,6 +68,12 @@ class ExtractedGlyph:
     bitmap: List[List[int]]  # [row][col], 0 or 1
     color_bitmap: Optional[List[List[int]]] = None  # [row][col], RGBA8888 values
 
+    @property
+    def is_coloured(self):
+        """True if the glyph has any visible non-white pixel."""
+        return self.color_bitmap is not None and any(
+            _is_coloured_pixel(px) for row in self.color_bitmap for px in row)
+
 
 def _is_coloured_pixel(px):
     """Return True if the pixel is visible (A > 0) and non-white (R+G+B < 765)."""
@@ -77,6 +84,40 @@ def _is_coloured_pixel(px):
     g = (px >> 16) & 0xFF
     b = (px >> 8) & 0xFF
     return (r + g + b) < 765
+
+
+def _is_label_box(color_bitmap):
+    """
+    Return True for the pink-and-white 15x19 boxes that stand for control
+    characters and unassigned cells, which are coloured on purpose.
+    The shape is checked too, so that a stray pink pixel is still caught.
+    """
+    return all(px in (0xFFFFFFFF, 0xFF007FFF)
+               for row in color_bitmap[:19] for px in row[:15])
+
+
+def _warn_stray_colours(code, props, color_bitmap, sheet_index, cell_x, cell_y):
+    """
+    Warn when a glyph from a monochrome sheet has non-white pixels: a single
+    one is enough to make the whole glyph compile as a coloured (COLR) glyph.
+    Reports sheet coordinates so the pixels can be found in an image editor.
+    """
+    if sheet_index in SC.COLOUR_SHEETS or props.is_illegal or color_bitmap is None:
+        return
+    if _is_label_box(color_bitmap):
+        return
+
+    strays = [f"({cell_x + col}, {cell_y + row}) #{px >> 8:06X}"
+              for row, row_data in enumerate(color_bitmap)
+              for col, px in enumerate(row_data) if _is_coloured_pixel(px)]
+    if not strays:
+        return
+
+    shown = ", ".join(strays[:8])
+    if len(strays) > 8:
+        shown += f", and {len(strays) - 8} more"
+    print(f"  [WARNING] U+{code:04X} in {SC.FILE_LIST[sheet_index]} will compile as a "
+          f"coloured glyph; non-white pixels at (x, y): {shown}", file=sys.stderr)
 
 
 def _tagify(pixel):
@@ -250,6 +291,7 @@ def parse_variable_sheet(image, sheet_index, cell_w, cell_h, cols, is_xy_swapped
         else:
             color_bitmap = None
 
+        _warn_stray_colours(code, props, color_bitmap, sheet_index, cell_x, cell_y)
         result[code] = ExtractedGlyph(code, props, bitmap, color_bitmap)
 
     return result
@@ -370,9 +412,12 @@ def parse_fixed_sheet(image, sheet_index, cell_w, cell_h, cols):
             bitmap.append(row_data)
             color_bitmap.append(color_row)
 
+        if not has_colour:
+            color_bitmap = None
+
         props = GlyphProps(width=fixed_width)
-        result[code] = ExtractedGlyph(code, props, bitmap,
-                                      color_bitmap if has_colour else None)
+        _warn_stray_colours(code, props, color_bitmap, sheet_index, cell_x, cell_y)
+        result[code] = ExtractedGlyph(code, props, bitmap, color_bitmap)
 
     return result
 

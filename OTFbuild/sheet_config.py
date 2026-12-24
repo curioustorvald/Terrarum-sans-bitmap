@@ -89,6 +89,10 @@ SHEET_ENCLOSED_ALPHNUM_VARW = 53
 
 SHEET_UNKNOWN = 254
 
+# Sheets whose glyphs may be coloured; anywhere else, a non-white pixel in the
+# glyph area is most likely a stray left over from editing.
+COLOUR_SHEETS = {SHEET_CUSTOM_SYM, SHEET_EMOJI1}
+
 FILE_LIST = [
     "ascii_variable.tga",
     "hangul_johab.tga",

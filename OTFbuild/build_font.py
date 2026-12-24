@@ -11,6 +11,7 @@ Usage:
 Options:
     --no-bitmap     Skip EBDT/EBLC bitmap strike
     --no-features   Skip GSUB/GPOS OpenType features
+    --no-colour     Leave out coloured glyphs and the COLR/CPAL tables
 """
 
 import argparse
@@ -46,6 +47,11 @@ def main():
         action="store_true",
         help="Skip GSUB/GPOS OpenType features"
     )
+    parser.add_argument(
+        "--no-colour",
+        action="store_true",
+        help="Leave out coloured glyphs and the COLR/CPAL tables"
+    )
 
     args = parser.parse_args()
 
@@ -68,6 +74,7 @@ def main():
         output_path=args.output,
         no_bitmap=args.no_bitmap,
         no_features=args.no_features,
+        no_colour=args.no_colour,
     )
 
     # Run OpenType Sanitizer to catch issues browsers would reject

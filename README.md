@@ -7,6 +7,7 @@ This font is a bitmap font used in [my game project called Terrarum](https://git
 The font is provided in following formats:
 
 * **OTF** — This is the version you want most likely. It's compatible with anything that supports OpenType fonts.
+* **OTF (NoColour)** — Same as the OTF, but without the coloured glyphs (emoji, button icons, control pictures, etc.). Use this one if your software can't handle coloured fonts, such as Godot.
 * **WOFF2** — This is OTF font repackaged as a web font. You will want this if you want to use it on a web page.
 * **JAR** — This is the version you want if you work with LibGDX. (extends ```BitmapFont``` class)
 

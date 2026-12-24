@@ -92,7 +92,8 @@ def _expand_replacewith(glyphs):
     return replacements
 
 
-def build_font(assets_dir, output_path, no_bitmap=False, no_features=False):
+def build_font(assets_dir, output_path, no_bitmap=False, no_features=False,
+               no_colour=False):
     """Build the complete OTF font."""
     t0 = time.time()
 
@@ -202,6 +203,17 @@ def build_font(assets_dir, output_path, no_bitmap=False, no_features=False):
             mark_cps.add(cp)
     if mark_cps:
         print(f"Step 3c: Found {len(mark_cps)} combining marks to zero in hmtx")
+
+    # Step 3d: Strip coloured glyphs
+    # Some renderers (e.g. Godot) mishandle the whole font when it has colour
+    # tables.  The glyphs are removed rather than flattened to one colour, as
+    # most have a filled background and would turn into solid blocks.
+    if no_colour:
+        coloured_cps = [cp for cp, g in glyphs.items()
+                        if not g.props.is_illegal and g.is_coloured]
+        for cp in coloured_cps:
+            del glyphs[cp]
+        print(f"Step 3d: Stripped {len(coloured_cps)} coloured glyphs (--no-colour)")
 
     # Step 4: Create glyph order and cmap
     print("Step 4: Building glyph order and cmap...")
